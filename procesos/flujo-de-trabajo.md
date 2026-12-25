@@ -15,6 +15,21 @@ Cómo recorre un pedido el equipo, desde que entra hasta que llega a producción
 | Lista para producción | Espera la publicación | Firma 5: líder técnico |
 | En producción | Disponible para los usuarios | |
 
+## Tareas en Jira
+
+Cada funcionalidad se construye con una o más tareas. Cada tarea es una tarjeta propia, unida a su funcionalidad con el vínculo "Relates", con una etiqueta de área (`desarrollo`, `prueba`, `infraestructura` o `documentacion`). La primera línea de su descripción dice `Implementa a <clave-funcionalidad>`.
+
+La tarea usa las mismas columnas que la funcionalidad y sigue al código:
+
+| Estado | Cuándo |
+|---|---|
+| Lista para desarrollar | Al crearla |
+| En desarrollo | Cuando empieza la programación |
+| En test | Cuando su pull request se integró y el código se publicó en test |
+| En producción | Cuando la versión se publicó en producción |
+
+Las ramas, commits y pull requests que llevan la clave de la tarea aparecen solos en su tarjeta.
+
 ## Ramas
 
 - `main` está protegida: solo se integra por pull request, con una aprobación de otra persona y todos los controles en verde.
