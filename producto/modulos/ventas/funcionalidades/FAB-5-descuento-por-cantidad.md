@@ -5,8 +5,8 @@
 | Clave de Jira | FAB-5 |
 | Módulo | Ventas |
 | Requirente | Rodrigo Weichert (informante de la tarjeta) |
-| Versión | 0.3 |
-| Estado | En aprobación |
+| Versión | 1.0 |
+| Estado | Implementado |
 | Fecha | 2026-12-26 |
 
 ## 1. Necesidad
@@ -57,6 +57,13 @@ Queda fuera de esta funcionalidad, porque la ficha no lo pide o porque el requir
 ### 5.2 Flujos alternativos
 
 - **Cantidad no válida:** si una cantidad es cero, negativa o no es un número entero, el sistema no deja seguir, muestra el motivo y no muestra el subtotal, el descuento ni el total. Cuando el vendedor la corrige, los importes vuelven a mostrarse y continúa el flujo principal desde el paso 2.
+
+### 5.3 Comportamiento implementado que el análisis no definía
+
+El análisis no definía estos dos casos. El código los resolvió como supuestos a confirmar, declarados en el [pull request 11 de demo-ventas](https://github.com/rodrigow1985/demo-ventas/pull/11), que el dueño del producto integró. Se registran como lo que el sistema hace hoy: no son respuestas del requirente.
+
+- **Campo vacío:** un producto sin cantidad cargada no forma parte del pedido. Si no hay ninguna cantidad cargada, no se muestran los importes.
+- **Formato de la cantidad:** se escribe solo con dígitos, hasta 6. Un texto como "1.000" o "abc" se rechaza con el motivo "La cantidad tiene que ser un número entero".
 
 ## 6. Reglas del negocio
 
@@ -131,7 +138,7 @@ Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07 y CA-11 a CA-13; RN-02 e
 - **Módulo Ventas:** suma la primera funcionalidad de cálculo. La consulta de la lista de precios no cambia.
 - **Forma de trabajar:** el cálculo del sistema reemplaza la planilla de los vendedores.
 - **Efecto de la regla en los precios:** cerca del límite, un pedido más grande puede costar igual o menos que uno más chico. El requirente lo acepta en esta versión (P-01).
-- **Documentación:** `modulo.md` se actualiza cuando la funcionalidad llega a producción. Al glosario le faltan los términos pedido, subtotal, descuento por cantidad y total.
+- **Documentación:** [modulo.md](../modulo.md) describe la funcionalidad desde su llegada a producción. El [glosario](../../../glosario.md) suma los términos pedido, subtotal, descuento por cantidad y total.
 
 ## 12. Requisitos no funcionales
 
@@ -157,3 +164,4 @@ Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07 y CA-11 a CA-13; RN-02 e
 | 0.1 | 2026-12-25 | Versión inicial |
 | 0.2 | 2026-12-25 | Incorpora las respuestas del requirente a P-01 a P-06: suma RN-07 y RN-08, completa RN-05, ajusta CA-08 a CA-10, agrega CA-11 y CA-12, y abre P-07 |
 | 0.3 | 2026-12-26 | Incorpora la respuesta del requirente a P-07: completa RN-07 y agrega CA-13. No quedan preguntas abiertas |
+| 1.0 | 2026-12-26 | Implementado: en producción desde la versión 1.0.0+ff1a97c (tarea FAB-6). Agrega la sección 5.3, con el comportamiento que salió del pull request 11 de demo-ventas. Las reglas y los criterios no cambian |
