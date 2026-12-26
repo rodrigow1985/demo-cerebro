@@ -5,8 +5,8 @@
 | Clave de Jira | FAB-9 |
 | Módulo | Ventas |
 | Requirente | Rodrigo Weichert (informador de la tarjeta) |
-| Versión | 0.2 |
-| Estado | En aprobación |
+| Versión | 0.3 |
+| Estado | Implementado |
 | Fecha | 2026-12-26 |
 
 ## 1. Necesidad
@@ -125,6 +125,8 @@ Los ejemplos usan los precios ficticios de la ficha: Lámpara LED 10 W $ 2.000,0
 | P-02 | ¿El pedido se guarda o esta funcionalidad solo calcula y muestra el total? | Requirente | Respondida (2026-12-26): en esta versión no se guarda. Solo calcula y muestra el total |
 | P-03 | ¿El jefe de ventas necesita ver o hacer algo distinto del vendedor para controlar los precios? | Requirente | Respondida (2026-12-26): usa la misma pantalla, sin diferencias |
 | P-04 | ¿Los precios de la lista incluyen IVA? Si no lo incluyen, ¿el total a cobrar tiene que sumarlo? | Requirente | Respondida (2026-12-26): son precios finales. No se muestra el IVA por separado. Ver RN-08 |
+| P-05 | ¿Qué se muestra cuando el pedido está vacío? Comportamiento actual en producción: subtotal, descuento y total en $ 0,00. No es una regla aprobada | Requirente | Abierta: a confirmar |
+| P-06 | ¿Qué pasa con un producto sin cantidad cargada? Comportamiento actual en producción: no forma parte del pedido y no muestra error. No es una regla aprobada | Requirente | Abierta: a confirmar |
 
 ## 14. Historial de cambios
 
@@ -132,3 +134,5 @@ Los ejemplos usan los precios ficticios de la ficha: Lámpara LED 10 W $ 2.000,0
 |---|---|---|
 | 0.1 | 2026-12-26 | Versión inicial |
 | 0.2 | 2026-12-26 | Incorpora las respuestas del requirente a P-01, P-02, P-03 y P-04. Cambia RN-05 y CA-07 a CA-09. Agrega RN-07, RN-08 y CA-10 a CA-15 |
+| 0.2 | 2026-12-26 | Aprobado. Firma 2: Rodrigo Weichert, al integrar el [pull request 9](https://github.com/rodrigow1985/demo-cerebro/pull/9) |
+| 0.3 | 2026-12-26 | Implementado en la versión 1.0.0+d3efe1e de Ventas (tarea FAB-10, [pull request 17](https://github.com/rodrigow1985/demo-ventas/pull/17)). Las reglas y los criterios no cambian. Agrega P-05 y P-06, dos casos que el análisis no definía |
