@@ -5,8 +5,8 @@
 | Clave de Jira | FAB-7 |
 | Módulo | Ventas |
 | Requirente | Rodrigo Weichert (informador de la tarjeta) |
-| Versión | 0.3 |
-| Estado | En aprobación |
+| Versión | 0.4 |
+| Estado | Implementado |
 | Fecha | 2026-12-26 |
 
 ## 1. Necesidad
@@ -192,3 +192,4 @@ Qué regla verifica cada criterio:
 | 0.1 | 2026-12-26 | Versión inicial |
 | 0.2 | 2026-12-26 | Incorpora las respuestas a PA-01 a PA-06: agrega RN-07 a RN-11 y CA-11 a CA-19. Abre PA-07 |
 | 0.3 | 2026-12-26 | Incorpora la respuesta a PA-07: agrega RN-12 y actualiza CA-08, CA-09, CA-10 y CA-19 |
+| 0.4 | 2026-12-26 | Aprobado en la Firma 2, con la integración del pull request 6 del cerebro. Implementado en la versión 1.0.0+60fdc69 del módulo Ventas. Sin cambios en las reglas ni en los criterios |
