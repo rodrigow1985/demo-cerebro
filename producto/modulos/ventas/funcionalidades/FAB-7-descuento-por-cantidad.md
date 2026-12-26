@@ -5,7 +5,7 @@
 | Clave de Jira | FAB-7 |
 | Módulo | Ventas |
 | Requirente | Rodrigo Weichert (informador de la tarjeta) |
-| Versión | 0.1 |
+| Versión | 0.2 |
 | Estado | En aprobación |
 | Fecha | 2026-12-26 |
 
@@ -23,25 +23,27 @@ El vendedor carga los productos y las cantidades de un pedido y ve, en el moment
 
 - Cargar un pedido con uno o más productos de la lista de precios y la cantidad de cada uno.
 - Calcular y mostrar el subtotal, el descuento por cantidad y el total a cobrar.
+- Corregir la cantidad de un producto ya cargado o quitarlo del pedido.
 - Rechazar las cantidades no válidas y explicar el motivo.
 
 ### 3.2 No incluye
 
-La ficha no pide lo siguiente, por lo que queda fuera de esta funcionalidad:
+Queda fuera de esta funcionalidad:
 
-- Guardar, imprimir o enviar el pedido (ver PA-04).
-- Cambiar los precios, el porcentaje de descuento o la cantidad mínima desde la pantalla (ver PA-03).
-- Otros descuentos: por cliente, por producto o por forma de pago.
+- Guardar el pedido: en esta versión alcanza con ver el cálculo en pantalla (PA-04). Tampoco se imprime ni se envía.
+- Cambiar los precios, el porcentaje de descuento o la cantidad mínima desde la pantalla (PA-03).
+- Otros descuentos: por cliente, por producto o por forma de pago (RN-10).
+- Mostrar el IVA por separado (RN-11).
 - Control de stock.
 
 ## 4. Usuarios y permisos
 
 | Rol | Qué puede hacer |
 |---|---|
-| Vendedor | Cargar los productos y las cantidades, y ver el subtotal, el descuento y el total |
-| Jefe de ventas | Controla los precios. La ficha no dice qué necesita hacer en esta pantalla (ver PA-03) |
+| Vendedor | Cargar los productos, corregir las cantidades, quitar productos y ver el subtotal, el descuento y el total |
+| Jefe de ventas | Lo mismo que el vendedor. No cambia el porcentaje ni la cantidad mínima del descuento |
 
-El módulo hoy no distingue usuarios: la pantalla es la misma para los dos roles.
+La pantalla es la misma para los dos roles, sin diferencias (PA-03).
 
 ## 5. Flujo
 
@@ -54,8 +56,11 @@ El módulo hoy no distingue usuarios: la pantalla es la misma para los dos roles
 
 ### 5.2 Flujos alternativos
 
-- **Cantidad no válida:** el sistema no agrega el producto, explica el motivo y conserva el resto del pedido como estaba.
+- **Cantidad no válida:** el sistema no agrega el producto, explica el motivo y conserva el resto del pedido como estaba. Qué importes se muestran mientras tanto está sin definir (ver PA-07).
 - **El pedido llega a 10 unidades:** el descuento aparece en ese momento, sobre todo el subtotal.
+- **Producto ya cargado:** si el vendedor agrega un producto que ya está en el pedido, el sistema suma las cantidades en el mismo renglón.
+- **Corregir una cantidad:** el vendedor cambia la cantidad de un renglón y el sistema la valida y recalcula los importes.
+- **Quitar un producto:** el sistema lo saca del pedido y recalcula los importes. Si el pedido baja de 10 unidades, el descuento deja de aplicarse.
 - **Pedido sin productos:** no hay nada para calcular y no se aplica descuento.
 
 ## 6. Reglas del negocio
@@ -68,8 +73,13 @@ El módulo hoy no distingue usuarios: la pantalla es la misma para los dos roles
 | RN-04 | El total a cobrar es el subtotal menos el descuento |
 | RN-05 | La cantidad de cada producto es un número entero mayor que cero. Si no lo es, el sistema no deja seguir y explica el motivo |
 | RN-06 | Los importes se muestran en pesos, con dos decimales |
+| RN-07 | El descuento se redondea al centavo más cercano. Si da medio centavo exacto, se redondea hacia arriba |
+| RN-08 | Cada producto ocupa un solo renglón del pedido. Si se carga de nuevo, se suman las cantidades |
+| RN-09 | El vendedor puede corregir la cantidad de un producto cargado y quitarlo del pedido. El subtotal, el descuento y el total se recalculan con las unidades que quedan |
+| RN-10 | El descuento por cantidad es el único que se aplica en esta versión |
+| RN-11 | Los precios de la lista son finales. El IVA no se muestra por separado |
 
-RN-04 no figura en la lista de reglas de la ficha: se deduce de su resultado esperado.
+RN-04 no figura en la lista de reglas de la ficha: se deduce de su resultado esperado. RN-07 a RN-11 salen de las respuestas del requirente del 2026-12-26.
 
 ## 7. Datos
 
@@ -78,7 +88,7 @@ RN-04 no figura en la lista de reglas de la ficha: se deduce de su resultado esp
 | Producto | Elección de la lista de precios | Sí | Tiene que existir en la lista de precios |
 | Cantidad | Número entero | Sí | Mayor que cero (RN-05) |
 | Subtotal | Importe calculado | - | RN-01 |
-| Descuento | Importe calculado | - | RN-02 y RN-03 |
+| Descuento | Importe calculado | - | RN-02, RN-03 y RN-07 |
 | Total a cobrar | Importe calculado | - | RN-04 |
 
 Los importes se guardan y calculan en centavos enteros ([decisión 0001](../../../../decisiones/0001-importes-en-centavos.md)).
@@ -96,7 +106,7 @@ Precios usados en los ejemplos (ficticios):
 Se suma una sección "Pedido" a la página actual, junto a la lista de precios:
 
 - Selector de producto, campo de cantidad y botón para agregar.
-- Detalle del pedido: producto, precio unitario, cantidad e importe de cada uno.
+- Detalle del pedido: producto, precio unitario, cantidad e importe de cada uno, con la opción de corregir la cantidad y de quitar el producto.
 - Resumen: subtotal, descuento y total a cobrar. El descuento se muestra siempre, también cuando es $ 0,00.
 - Mensaje de error junto al campo de cantidad. Texto propuesto: "La cantidad tiene que ser un número entero mayor que cero".
 
@@ -117,27 +127,43 @@ No tiene. Usa la lista de precios que ya está en el módulo.
 | CA-05 | Un pedido vacío | Cargo 5 Lámparas, 3 Tiras y 1 Rollo de cable (9 unidades entre productos distintos) | Subtotal $ 80.500,00, descuento $ 0,00, total $ 80.500,00 |
 | CA-06 | Un pedido con 9 Lámparas, sin descuento | Agrego 1 Tira LED 5 m y llego a 10 unidades | Los importes se actualizan en el momento: subtotal $ 26.500,00, descuento $ 2.650,00, total $ 23.850,00 |
 | CA-07 | Un pedido vacío | Cargo 1 Rollo de cable (la cantidad mínima válida) | Subtotal $ 45.000,00, descuento $ 0,00, total $ 45.000,00 |
-| CA-08 | Un pedido con 9 Lámparas | Intento agregar una Tira con cantidad 0 | El sistema no la agrega y explica que la cantidad tiene que ser un entero mayor que cero. El total sigue en $ 18.000,00 |
+| CA-08 | Un pedido con 9 Lámparas | Intento agregar una Tira con cantidad 0 | El sistema no la agrega y explica que la cantidad tiene que ser un entero mayor que cero. El total sigue en $ 18.000,00 (propuesta, ver PA-07) |
 | CA-09 | Un pedido con 9 Lámparas | Intento agregar una Tira con cantidad -1 | Igual que CA-08 |
 | CA-10 | Un pedido con 9 Lámparas | Intento agregar una Tira con cantidad 1,5 o sin cantidad | Igual que CA-08 |
+| CA-11 | Un pedido vacío | Cargo 5 Lámparas LED 10 W y 5 Tiras LED 5 m (10 unidades) | Subtotal $ 52.500,00, descuento $ 5.250,00, total $ 47.250,00 |
+| CA-12 | Un producto de prueba con precio $ 10,05 | Cargo 11 unidades (el 10% da $ 11,055, medio centavo exacto) | Subtotal $ 110,55, descuento $ 11,06, total $ 99,49 |
+| CA-13 | Un producto de prueba con precio $ 10,01 | Cargo 11 unidades (el 10% da $ 11,011, menos de medio centavo) | Subtotal $ 110,11, descuento $ 11,01, total $ 99,10 |
+| CA-14 | Un pedido con 6 Lámparas | Agrego otras 4 Lámparas | Queda un solo renglón con 10 Lámparas. Subtotal $ 20.000,00, descuento $ 2.000,00, total $ 18.000,00 |
+| CA-15 | Un pedido con 10 Lámparas, con descuento | Corrijo la cantidad a 9 | El descuento deja de aplicarse: subtotal $ 18.000,00, descuento $ 0,00, total $ 18.000,00 |
+| CA-16 | Un pedido con 9 Lámparas y 1 Tira, con descuento | Quito la Tira | Quedan 9 unidades: subtotal $ 18.000,00, descuento $ 0,00, total $ 18.000,00 |
+| CA-17 | Un pedido con 1 Rollo de cable como único producto | Quito el Rollo | El pedido queda sin productos y no se aplica descuento |
+| CA-18 | Un pedido con 9 Tiras, total $ 76.500,00 | Agrego 1 Lámpara y llego a 10 unidades | Subtotal $ 78.500,00, descuento $ 7.850,00, total $ 70.650,00. El total baja y es correcto |
+| CA-19 | Un pedido con 9 Lámparas | Intento corregir la cantidad a 0, -1, 1,5 o vacía | El sistema no acepta la cantidad y explica el motivo. No quita el producto. Los importes que se muestran dependen de PA-07 |
+
+CA-12 y CA-13 usan precios de prueba porque con la lista actual el descuento nunca da fracciones de centavo.
 
 Qué regla verifica cada criterio:
 
 | Regla | Criterios |
 |---|---|
-| RN-01 | CA-01 a CA-07 |
-| RN-02 | CA-02, CA-03, CA-04, CA-06 |
-| RN-03 | CA-01, CA-05, CA-07 |
-| RN-04 | CA-01 a CA-07 |
-| RN-05 | CA-07 a CA-10 |
-| RN-06 | CA-01 a CA-07 |
+| RN-01 | CA-01 a CA-07, CA-11 a CA-16, CA-18 |
+| RN-02 | CA-02, CA-03, CA-04, CA-06, CA-11 a CA-14, CA-18 |
+| RN-03 | CA-01, CA-05, CA-07, CA-15, CA-16 |
+| RN-04 | CA-01 a CA-07, CA-11 a CA-16, CA-18 |
+| RN-05 | CA-07 a CA-10, CA-19 |
+| RN-06 | CA-01 a CA-07, CA-11 a CA-16, CA-18 |
+| RN-07 | CA-12, CA-13 |
+| RN-08 | CA-14 |
+| RN-09 | CA-15, CA-16, CA-17, CA-19 |
+| RN-10 | CA-02, CA-11 (el único descuento es el 10%) |
+| RN-11 | CA-01, CA-11 (el total sale de los precios de la lista, sin sumar IVA) |
 
 ## 11. Impacto
 
 - **Vendedores:** dejan de usar la planilla para calcular el descuento.
 - **Módulo Ventas:** suma una sección a la página. La lista de precios no cambia.
 - **Cerebro:** cuando llegue a producción, se actualiza el documento del módulo y se agregan al glosario "pedido", "subtotal" y "descuento por cantidad".
-- **Efecto comercial a tener en cuenta:** como el descuento alcanza a todo el pedido, 10 Lámparas cuestan lo mismo que 9 ($ 18.000,00, CA-01 y CA-02). Es el resultado de la regla pedida, no un error de cálculo.
+- **Efecto comercial a tener en cuenta:** como el descuento alcanza a todo el pedido, 10 Lámparas cuestan lo mismo que 9 ($ 18.000,00, CA-01 y CA-02). Agregar una unidad también puede bajar el total (CA-18). El requirente lo aceptó el 2026-12-26.
 
 ## 12. Requisitos no funcionales
 
@@ -148,15 +174,17 @@ Qué regla verifica cada criterio:
 
 | Id | Pregunta | Quién responde | Estado |
 |---|---|---|---|
-| PA-01 | Si el 10% de descuento da una fracción de centavo, ¿cómo se redondea? Con los precios actuales no ocurre, pero sí puede pasar con otros precios: 11 unidades de $ 10,05 dan un descuento de $ 11,055. La decisión 0001 pide que la regla lo defina | Requirente | Abierta |
-| PA-02 | Si el vendedor carga dos veces el mismo producto, ¿se suman las cantidades en un solo renglón o quedan dos renglones? El total es el mismo en los dos casos | Requirente | Abierta |
-| PA-03 | ¿Qué necesita hacer el jefe de ventas en esta pantalla: solo consultar, o también cambiar el porcentaje y la cantidad mínima del descuento? | Requirente | Abierta |
-| PA-04 | ¿El pedido se tiene que guardar, o alcanza con ver el cálculo en pantalla? El análisis asume que alcanza con verlo | Requirente | Abierta |
-| PA-05 | ¿Los precios de la lista incluyen IVA? Define si el total calculado es el importe final que paga el cliente | Requirente | Abierta |
-| PA-06 | ¿El vendedor puede corregir la cantidad o quitar un producto ya cargado? La ficha no lo menciona | Requirente | Abierta |
+| PA-01 | Si el 10% de descuento da una fracción de centavo, ¿cómo se redondea? Con los precios actuales no ocurre, pero sí puede pasar con otros precios: 11 unidades de $ 10,05 dan un descuento de $ 11,055. La decisión 0001 pide que la regla lo defina | Requirente | Respondida el 2026-12-26: se redondea al centavo más cercano; si da medio centavo exacto, hacia arriba (RN-07) |
+| PA-02 | Si el vendedor carga dos veces el mismo producto, ¿se suman las cantidades en un solo renglón o quedan dos renglones? El total es el mismo en los dos casos | Requirente | Respondida el 2026-12-26: se suman en un solo renglón (RN-08) |
+| PA-03 | ¿Qué necesita hacer el jefe de ventas en esta pantalla: solo consultar, o también cambiar el porcentaje y la cantidad mínima del descuento? | Requirente | Respondida el 2026-12-26: usa la misma pantalla, sin diferencias; no cambia el porcentaje ni la cantidad mínima |
+| PA-04 | ¿El pedido se tiene que guardar, o alcanza con ver el cálculo en pantalla? El análisis asume que alcanza con verlo | Requirente | Respondida el 2026-12-26: alcanza con verlo en pantalla; el pedido no se guarda en esta versión |
+| PA-05 | ¿Los precios de la lista incluyen IVA? Define si el total calculado es el importe final que paga el cliente | Requirente | Respondida el 2026-12-26: son precios finales; no se muestra el IVA por separado (RN-11) |
+| PA-06 | ¿El vendedor puede corregir la cantidad o quitar un producto ya cargado? La ficha no lo menciona | Requirente | Respondida el 2026-12-26: sí, puede corregir la cantidad y quitar un producto (RN-09) |
+| PA-07 | Mientras hay una cantidad no válida, ¿qué importes se muestran: los últimos válidos, o ninguno hasta corregirla? La ficha pide que el sistema no deje seguir, pero no lo define. CA-08 a CA-10 proponen mantener los últimos válidos. Ahora también puede pasar al corregir un producto ya cargado (CA-19) | Requirente, en la Firma 2 | Abierta |
 
 ## 14. Historial de cambios
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-12-26 | Versión inicial |
+| 0.2 | 2026-12-26 | Incorpora las respuestas a PA-01 a PA-06: agrega RN-07 a RN-11 y CA-11 a CA-19. Abre PA-07 |
