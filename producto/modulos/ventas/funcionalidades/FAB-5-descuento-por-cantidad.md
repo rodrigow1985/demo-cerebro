@@ -5,9 +5,9 @@
 | Clave de Jira | FAB-5 |
 | Módulo | Ventas |
 | Requirente | Rodrigo Weichert (informante de la tarjeta) |
-| Versión | 0.2 |
+| Versión | 0.3 |
 | Estado | En aprobación |
-| Fecha | 2026-12-25 |
+| Fecha | 2026-12-26 |
 
 ## 1. Necesidad
 
@@ -68,10 +68,10 @@ Queda fuera de esta funcionalidad, porque la ficha no lo pide o porque el requir
 | RN-04 | El total a cobrar es el subtotal menos el descuento |
 | RN-05 | Las cantidades son números enteros mayores que cero. Si una cantidad no cumple, el sistema no deja seguir, explica el motivo y no muestra los importes hasta que se corrija |
 | RN-06 | Los importes se muestran en pesos, con dos decimales |
-| RN-07 | El descuento se redondea al centavo más cercano (el caso de medio centavo exacto está en P-07) |
+| RN-07 | El descuento se redondea al centavo más cercano. El medio centavo exacto se redondea hacia arriba |
 | RN-08 | Los precios de la lista son finales. No se suma ni se muestra el IVA por separado |
 
-RN-04 no está escrita como regla en la ficha: se deduce del resultado esperado ("el subtotal, el descuento aplicado y el total a cobrar"). RN-07, RN-08 y la última parte de RN-05 salen de las respuestas del requirente en la tarjeta (2026-12-25).
+RN-04 no está escrita como regla en la ficha: se deduce del resultado esperado ("el subtotal, el descuento aplicado y el total a cobrar"). RN-07, RN-08 y la última parte de RN-05 salen de las respuestas del requirente en la tarjeta (2026-12-25 y 2026-12-26).
 
 ## 7. Datos
 
@@ -122,8 +122,9 @@ No tiene. Usa la lista de precios del propio módulo.
 | CA-10 | Un pedido de Lámpara LED 10 W | Cargo la cantidad 2,5 | El sistema no me deja seguir y explica que la cantidad tiene que ser un número entero. No se muestran el subtotal, el descuento ni el total hasta que la corrija |
 | CA-11 | Un pedido con varios productos | Cargo 5 lámparas y 5 tiras (10 unidades en total) | Subtotal $ 52.500,00, descuento $ 5.250,00, total $ 47.250,00 |
 | CA-12 | Un producto con un precio supuesto de $ 2.000,06, solo para probar el redondeo | Cargo 11 unidades (el 10% da $ 2.200,066) | Subtotal $ 22.000,66, descuento $ 2.200,07, total $ 19.800,59 |
+| CA-13 | Un producto con un precio supuesto de $ 2.000,05, solo para probar el redondeo del medio centavo exacto | Cargo 11 unidades (el 10% da $ 2.200,055) | Subtotal $ 22.000,55, descuento $ 2.200,06, total $ 19.800,49 |
 
-Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07, CA-11 y CA-12; RN-02 en CA-02, CA-03, CA-04, CA-11 y CA-12; RN-03 en CA-01, CA-05, CA-06 y CA-07; RN-05 en CA-08, CA-09 y CA-10; RN-06 en todos los importes; RN-07 en CA-12.
+Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07 y CA-11 a CA-13; RN-02 en CA-02, CA-03, CA-04 y CA-11 a CA-13; RN-03 en CA-01, CA-05, CA-06 y CA-07; RN-05 en CA-08, CA-09 y CA-10; RN-06 en todos los importes; RN-07 en CA-12 y CA-13.
 
 ## 11. Impacto
 
@@ -147,7 +148,7 @@ Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07, CA-11 y CA-12; RN-02 en
 | P-04 | ¿El jefe de ventas necesita ver o hacer algo distinto del vendedor en esta pantalla? **Respuesta:** usa la misma pantalla, sin diferencias. | Requirente | Respondida 2026-12-25 |
 | P-05 | Cuando hay una cantidad no válida, ¿qué se muestra en el subtotal, el descuento y el total: nada, o el último cálculo válido? **Respuesta:** no se muestran los importes hasta que se corrija (RN-05). | Requirente | Respondida 2026-12-25 |
 | P-06 | La ficha menciona una lista de precios adjunta, pero la tarjeta no tiene archivos adjuntos. ¿Alcanza con la tabla de la descripción o falta un archivo? **Respuesta:** alcanza con la tabla de la descripción. | Requirente | Respondida 2026-12-25 |
-| P-07 | Si el 10% da medio centavo exacto, ¿el descuento se redondea para arriba o para abajo? "Al centavo más cercano" no lo define. Por ejemplo, 11 unidades a $ 2.000,05 suman $ 22.000,55 y el 10% es $ 2.200,055: ¿el descuento es $ 2.200,06 o $ 2.200,05? Con los precios de ejemplo no ocurre | Requirente y líder técnico | Abierta |
+| P-07 | Si el 10% da medio centavo exacto, ¿el descuento se redondea para arriba o para abajo? "Al centavo más cercano" no lo define. Por ejemplo, 11 unidades a $ 2.000,05 suman $ 22.000,55 y el 10% es $ 2.200,055: ¿el descuento es $ 2.200,06 o $ 2.200,05? Con los precios de ejemplo no ocurre. **Respuesta:** se redondea hacia arriba. En el ejemplo, el descuento es $ 2.200,06 (RN-07). | Requirente y líder técnico | Respondida 2026-12-26 |
 
 ## 14. Historial de cambios
 
@@ -155,3 +156,4 @@ Reglas cubiertas: RN-01, RN-04 y RN-08 en CA-01 a CA-07, CA-11 y CA-12; RN-02 en
 |---|---|---|
 | 0.1 | 2026-12-25 | Versión inicial |
 | 0.2 | 2026-12-25 | Incorpora las respuestas del requirente a P-01 a P-06: suma RN-07 y RN-08, completa RN-05, ajusta CA-08 a CA-10, agrega CA-11 y CA-12, y abre P-07 |
+| 0.3 | 2026-12-26 | Incorpora la respuesta del requirente a P-07: completa RN-07 y agrega CA-13. No quedan preguntas abiertas |
