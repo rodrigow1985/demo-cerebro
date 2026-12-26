@@ -148,7 +148,7 @@ Qué regla verifica cada criterio:
 
 | Id | Pregunta | Quién responde | Estado |
 |---|---|---|---|
-| PA-01 | Si el 10% de descuento da una fracción de centavo, ¿cómo se redondea? Con los precios actuales no ocurre, pero sí puede pasar con un precio como $ 10,05. La decisión 0001 pide que la regla lo defina | Requirente | Abierta |
+| PA-01 | Si el 10% de descuento da una fracción de centavo, ¿cómo se redondea? Con los precios actuales no ocurre, pero sí puede pasar con otros precios: 11 unidades de $ 10,05 dan un descuento de $ 11,055. La decisión 0001 pide que la regla lo defina | Requirente | Abierta |
 | PA-02 | Si el vendedor carga dos veces el mismo producto, ¿se suman las cantidades en un solo renglón o quedan dos renglones? El total es el mismo en los dos casos | Requirente | Abierta |
 | PA-03 | ¿Qué necesita hacer el jefe de ventas en esta pantalla: solo consultar, o también cambiar el porcentaje y la cantidad mínima del descuento? | Requirente | Abierta |
 | PA-04 | ¿El pedido se tiene que guardar, o alcanza con ver el cálculo en pantalla? El análisis asume que alcanza con verlo | Requirente | Abierta |
